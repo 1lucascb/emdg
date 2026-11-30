@@ -260,6 +260,15 @@ Markdown page somewhere below it.
 - Standard Markdown is rendered in the browser by Marked. Fenced code blocks
   are highlighted by Highlight.js; `mermaid` fenced blocks are rendered as
   diagrams by Mermaid.
+- Markdown images render with the usual `![alt text](path)` syntax. For a local
+  image, put the file beside the generated HTML at the location its URL points
+  to, or use an absolute URL to a hosted image. `emdg` does not currently copy
+  local images into the output or embed them automatically. For example, if
+  your Markdown uses `![Diagram](assets/diagram.png)`, make sure
+  `assets/diagram.png` exists relative to the generated HTML. You can also
+  encode an image as a `data:` URL (base64) to make it self-contained, but this
+  makes the HTML larger: base64 adds roughly one third to the image's original
+  size.
 - Tailwind CSS, Marked, Highlight.js, and Mermaid load from public CDNs. An
   internet connection is required for the complete styling and rendering
   experience.
