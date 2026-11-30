@@ -288,6 +288,49 @@
     }
     #tocLinks a:hover { color: var(--accent); }
 
+    /* Wide screens: "On this page" becomes a thin sticky rail on the right */
+    .doc-layout { display: block; }
+    @media (min-width: 1280px) {
+      .doc-layout:has(.toc:not([hidden])) {
+        display: grid;
+        grid-template-columns: minmax(0, 60rem) 11.5rem;
+        column-gap: 2.5rem;
+        justify-content: center;
+        align-items: start;
+      }
+      .doc-column { min-width: 0; }
+      .toc {
+        position: sticky;
+        top: 2.25rem;
+        max-width: none;
+        max-height: calc(100vh - 4.5rem);
+        overflow-y: auto;
+        margin: 0;
+        padding: 0 0 0 0.9rem;
+        border: 0;
+        border-left: 1px solid var(--border);
+        border-radius: 0;
+        background: transparent;
+      }
+      .toc-title { font-size: 0.66rem; }
+      #tocLinks { margin-top: 0.6rem; gap: 0.1rem; }
+      #tocLinks li { font-size: 0.78rem; line-height: 1.35; }
+      #tocLinks a {
+        display: block;
+        padding: 0.22rem 0;
+        margin-left: -0.9rem;
+        padding-left: calc(0.9rem - 1px);
+        border-left: 2px solid transparent;
+      }
+      #tocLinks .toc-level-3 { padding-left: 0; margin-left: 0; border-left: 0; }
+      #tocLinks .toc-level-3 a { padding-left: calc(1.6rem - 1px); }
+      #tocLinks a.active {
+        color: var(--accent);
+        border-left-color: var(--accent);
+        font-weight: 600;
+      }
+    }
+
     /* Article Typography */
     #content {
       max-width: 60rem;
@@ -573,6 +616,8 @@
   </aside>
 
   <main class="app-main">
+    <div class="doc-layout">
+    <div class="doc-column">
     <header class="app-header mx-auto mb-7 flex items-center gap-2 text-xs font-medium">
       <span>Docs</span>
       <span aria-hidden="true">/</span>
@@ -584,16 +629,18 @@
       <div id="docTags" class="tags"></div>
     </div>
 
-    <nav id="tableOfContents" class="toc" aria-label="On this page" hidden>
-      <p class="toc-title">On this page</p>
-      <ol id="tocLinks"></ol>
-    </nav>
-
     <article id="content"></article>
 
     <footer id="homeFooter" class="home-footer" hidden>
       Last updated at: <time id="lastUpdated"></time>
     </footer>
+    </div>
+
+    <nav id="tableOfContents" class="toc" aria-label="On this page" hidden>
+      <p class="toc-title">On this page</p>
+      <ol id="tocLinks"></ol>
+    </nav>
+    </div>
   </main>
 
   <button id="backToTop" class="back-to-top-btn" type="button" aria-label="Back to top" title="Back to top" hidden>
@@ -699,6 +746,30 @@
       });
 
       tocEl.hidden = headings.length === 0;
+      setupTocScrollSpy(headings);
+    }
+
+    let tocObserver = null;
+    function setupTocScrollSpy(headings) {
+      if (tocObserver) tocObserver.disconnect();
+      tocObserver = null;
+      if (!headings.length || !("IntersectionObserver" in window)) return;
+
+      const linksById = new Map(
+        [...tocLinksEl.querySelectorAll("a")].map((a, i) => [headings[i].id, a])
+      );
+      const visible = new Set();
+      const setActive = (id) => {
+        linksById.forEach((a, key) => a.classList.toggle("active", key === id));
+      };
+
+      tocObserver = new IntersectionObserver((entries) => {
+        entries.forEach((e) => (e.isIntersecting ? visible.add(e.target.id) : visible.delete(e.target.id)));
+        const current = headings.find((h) => visible.has(h.id));
+        if (current) setActive(current.id);
+      }, { rootMargin: "-72px 0px -70% 0px" });
+
+      headings.forEach((h) => tocObserver.observe(h));
     }
 
     function rewriteMarkdownLinks(page) {
