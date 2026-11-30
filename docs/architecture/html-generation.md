@@ -58,6 +58,17 @@ On route changes, the browser:
    Highlight.js, and renders diagrams with Mermaid.
 5. Displays page descriptions and tag badges when present.
 
+## Images and other local media
+
+Marked renders standard Markdown image syntax, for example
+`![Diagram](assets/diagram.png)`. A relative image URL is resolved by the
+browser from the location of the generated HTML file, not from the Markdown
+file that contains it. Place the referenced asset at that location beside the
+HTML output, or use an absolute URL to a hosted image. `emdg` currently embeds
+the Markdown text, but does not copy or bundle local image files. As a result,
+a generated HTML file moved without its referenced assets may show broken
+images.
+
 The searchable sidebar matches page title, Markdown body, and tags. Sections
 collapse and expand; the section containing the active page opens automatically.
 The selected light/dark theme is saved in browser `localStorage` under
